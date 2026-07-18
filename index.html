@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="多维度型男人物图像提示词工作室">
+  <title>型男志 · 男性人物提示词工作台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Syne:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <span class="orb orb-a"></span>
+    <span class="orb orb-b"></span>
+    <span class="orb orb-c"></span>
+  </div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#pageTop" aria-label="型男志首页"><span class="brand-mark">型</span><span>型男志<small>MALE PROMPT STUDIO</small></span></a>
+    <div class="top-actions">
+      <button class="icon-button" id="themeBtn" title="切换明暗主题" aria-label="切换明暗主题">◐</button>
+      <button class="text-button" id="presetBtn">人物预设 <span id="presetCount">0</span></button>
+      <button class="text-button" id="historyBtn">历史 <span id="historyCount">0</span></button>
+    </div>
+  </header>
+
+  <main id="pageTop">
+    <section class="intro-band" data-reveal>
+      <div class="intro-copy-wrap">
+        <p class="eyebrow">Character Archive / Studio V3</p>
+        <h1>把人物想清楚，再交给模型。</h1>
+        <p class="intro-copy">从五官、毛发、体态到镜头语言，系统化组合出细节完整、风格可控的型男人物提示词。</p>
+      </div>
+      <div class="stat-line" data-reveal data-reveal-delay="1">
+        <div><strong id="dimensionCount">0</strong><span>特征维度</span></div>
+        <div><strong id="optionCount">0</strong><span>可选特征</span></div>
+        <div><strong>中 / EN</strong><span>双语输出</span></div>
+      </div>
+    </section>
+
+    <div class="workbench">
+      <section class="builder" data-reveal data-reveal-delay="2">
+        <div class="builder-toolbar">
+          <div class="segmented" role="group" aria-label="创作风格">
+            <button class="active" data-style="photo">写实摄影</button>
+            <button data-style="cinema">电影剧照</button>
+            <button data-style="anime">动漫插画</button>
+          </div>
+          <button class="text-button fixed-character-btn" id="fixedCharacterBtn" aria-pressed="false" title="已有指定人物时，关闭人物生成，只输出造型与拍摄提示词">指定人物 <span>OFF</span></button>
+          <button class="quiet-button" id="unlockBtn">全部解锁</button>
+          <button class="quiet-button" id="resetBtn">恢复默认</button>
+        </div>
+        <nav class="module-nav" id="sectionNav" aria-label="三大模块与分区">
+          <div class="module-tab-row" id="moduleTabRow" role="tablist" aria-label="模块"></div>
+          <div class="module-subnav" id="moduleSubnav" aria-label="当前模块分区"></div>
+        </nav>
+        <div id="groups" class="module-details"></div>
+        <section class="custom-section" id="customSection">
+          <div class="section-heading"><span class="section-index" id="customIndex">＋</span><div><h2>补充与排除</h2><p>加入必须出现或必须避免的细节</p></div></div>
+          <div class="custom-grid">
+            <label>补充描述<textarea id="customInput" rows="3" maxlength="300" placeholder="例如：左眼下方有一颗小痣，手持一本旧书"></textarea></label>
+            <label>额外排除<textarea id="negativeInput" rows="3" maxlength="300" placeholder="例如：领带，夸张笑容，强烈磨皮"></textarea></label>
+          </div>
+        </section>
+      </section>
+
+      <aside class="result-panel" data-reveal data-reveal-delay="3">
+        <div class="result-shell">
+          <div class="result-topline"><p class="eyebrow">LIVE RESULT / 02</p><span id="lockCount">0 项已锁定</span></div>
+          <h2>关联提示词</h2>
+
+          <div class="output-settings">
+            <label>输出语言<select id="language"><option value="zh">中文</option><option value="en">English</option></select></label>
+            <label>提示词密度<select id="density"><option value="full">完整</option><option value="compact">精简</option></select></label>
+            <label>适用模型<select id="model"><option value="gpt">GPT Image</option><option value="nanobanana">Nano Banana Pro</option><option value="grok">Grok Image</option><option value="general">通用格式</option><option value="midjourney">Midjourney</option><option value="sdxl">SDXL / Flux</option></select></label>
+            <label>画面比例<select id="ratio"><option>2:3 竖版</option><option>3:4 竖版</option><option>1:1 方形</option><option>16:9 横版</option></select></label>
+          </div>
+
+          <div class="profile-strip" id="profileStrip"></div>
+
+          <section class="summary-panel" aria-labelledby="summaryTitle">
+            <div class="summary-heading"><h3 id="summaryTitle">人物总结</h3><span id="activePresetName">未命名人物</span></div>
+            <div class="summary-grid" id="summaryGrid"></div>
+          </section>
+
+          <div class="prompt-tabs" role="tablist" aria-label="提示词类型">
+            <button class="active" data-prompt-tab="initial" title="对应拍摄分区：初始出图">初始人物</button>
+            <button data-prompt-tab="outfit" title="对应拍摄分区：画面与镜头">服装造型</button>
+            <button data-prompt-tab="card" title="对应拍摄分区：卡面设计">卡面风格</button>
+          </div>
+          <p class="focus-hint" id="focusHint">当前提示词：初始人物　·　对应拍摄分区：初始出图</p>
+
+          <div class="prompt-view active" data-prompt-view="initial">
+            <p class="prompt-note">对应拍摄分区「初始出图」。仅穿所选内裤，以中性模特姿态展示人物本体。</p>
+            <div class="prompt-block">
+              <div class="prompt-label"><span>初始人物提示词</span><span id="initialCharCount">0 字</span></div>
+              <p id="initialPrompt"></p>
+              <button class="copy-button" data-copy="initialPrompt">复制</button>
+            </div>
+          </div>
+          <div class="prompt-view" data-prompt-view="outfit">
+            <p class="prompt-note">对应拍摄分区「画面与镜头」。保持同一人物身份，只改变服装、动作和场景；画面不含人物资料文字。</p>
+            <div class="prompt-block">
+              <div class="prompt-label"><span>服装提示词</span><span id="outfitCharCount">0 字</span></div>
+              <p id="outfitPrompt"></p>
+              <button class="copy-button" data-copy="outfitPrompt">复制</button>
+            </div>
+          </div>
+          <div class="prompt-view" data-prompt-view="card">
+            <p class="prompt-note">对应拍摄分区「卡面设计」。保持同一人物和服装，生成收藏卡或人物档案卡。</p>
+            <div class="prompt-block">
+              <div class="prompt-label"><span>卡面风格提示词</span><span id="cardCharCount">0 字</span></div>
+              <p id="cardPrompt"></p>
+              <button class="copy-button" data-copy="cardPrompt">复制</button>
+            </div>
+          </div>
+
+          <details class="negative-wrap">
+            <summary>通用负向提示词</summary>
+            <div class="prompt-block negative">
+              <p id="negativePrompt"></p>
+              <button class="copy-button" data-copy="negativePrompt">复制</button>
+            </div>
+          </details>
+
+          <div class="generate-actions">
+            <button class="secondary-button" id="rerollUnlockedBtn">仅重选未锁定项</button>
+            <button class="primary-button" id="generateBtn"><span>✦</span> 全部随机生成</button>
+          </div>
+          <button class="save-button" id="saveBtn">保存当前设计</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <dialog id="historyDialog">
+    <div class="dialog-head"><h2>历史记录</h2><button id="closeHistory" aria-label="关闭">×</button></div>
+    <div id="historyList" class="history-list"></div>
+    <button class="clear-button" id="clearHistory">清空记录</button>
+  </dialog>
+  <dialog id="presetDialog" class="preset-dialog">
+    <div class="dialog-head"><h2>人物预设</h2><button id="closePreset" aria-label="关闭">×</button></div>
+    <div class="preset-create">
+      <input id="presetName" type="text" maxlength="40" placeholder="输入人物名称">
+      <button class="primary-button" id="savePresetBtn">保存当前选择</button>
+    </div>
+    <div class="transfer-actions">
+      <button class="secondary-button" id="exportBtn">↓ 导出 JSON</button>
+      <button class="secondary-button" id="importBtn">↑ 导入 JSON</button>
+      <input id="importFile" type="file" accept="application/json,.json" hidden>
+    </div>
+    <div class="export-fallback" id="exportFallback" hidden>
+      <textarea id="exportText" rows="7" readonly aria-label="导出的 JSON 资料"></textarea>
+      <button class="secondary-button" id="copyExportBtn">复制 JSON 文本</button>
+    </div>
+    <div id="presetList" class="preset-list"></div>
+  </dialog>
+  <div class="toast" id="toast">已复制</div>
+  <script src="app.js"></script>
+</body>
+</html>
